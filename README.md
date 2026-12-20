@@ -1,70 +1,125 @@
-# Getting Started with Create React App
+# Biblioteca "Lecturas para Todos" — EFT Desarrollo Frontend II (PFY2202)
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Aplicación web SPA desarrollada con **React** para la consulta de usuarios con libros en préstamo y la exploración del catálogo filtrado por género literario.
 
-## Available Scripts
+**Repositorio público:** https://github.com/Programador-Rene-Alfaro-Ramirez/lecturas-para-todos-eft
 
-In the project directory, you can run:
+## Tecnologías utilizadas
 
-### `npm start`
+- **React 18** + **React Router v6** (navegación SPA sin login)
+- **Redux Toolkit** + **React Redux** (gestión de estado global para el género seleccionado)
+- **Tailwind CSS** (diseño responsivo con paleta de marca personalizada en `tailwind.config.js`)
+- **Mock Service Worker (MSW v2)** (backend mock para endpoints REST y GraphQL)
+- **Apollo Client v3** (consumo de consultas GraphQL)
+- **Jest** + **React Testing Library** (pruebas unitarias con 100% de cobertura)
+- **Cypress** (pruebas End-to-End automatizadas)
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Funcionalidades implementadas
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+1. **Inicio (`/`):** Acceso directo sin autenticación con enlaces a las dos vistas principales del sistema.
+2. **Usuarios y Préstamos (`/usuarios`):** Consume un endpoint **REST** (`GET /api/users`) para listar cada usuario junto a los libros que tiene en préstamo (título, autor, ISBN, fecha de préstamo y fecha de devolución).
+3. **Libros por Género (`/libros`):**
+   - Obtiene la lista de géneros vía **REST** (`GET /api/genres`).
+   - Almacena y actualiza el género activo mediante **Redux Toolkit** (`librarySlice`).
+   - Consulta hasta un máximo de 10 libros por género vía **GraphQL** (`GetBooksByGenre`), mostrando título, autor, ISBN, copias disponibles, copias prestadas y listado de usuarios con préstamos activos.
+   - Maneja de forma amigable los géneros sin libros registrados (por ejemplo, *Poesía*).
 
-### `npm test`
+## Estructura del proyecto
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+```text
+lecturas-para-todos-eft/
+├── cypress/
+│   └── e2e/
+│       └── library.cy.js        # Pruebas End-to-End con Cypress
+├── public/
+│   └── mockServiceWorker.js     # Service Worker de MSW
+├── src/
+│   ├── components/
+│   │   └── Navbar.js            # Barra de navegación principal
+│   ├── mocks/
+│   │   ├── browser.js           # Configuración de MSW en navegador
+│   │   └── handlers.js          # Endpoints REST y GraphQL simulados
+│   ├── pages/
+│   │   ├── BooksByGenre.js      # Catálogo por género (REST + GraphQL + Redux)
+│   │   ├── BooksByGenre.test.js # Pruebas unitarias de BooksByGenre
+│   │   ├── Home.js              # Página de inicio
+│   │   ├── UsersLoans.js        # Usuarios y préstamos (REST)
+│   │   └── UsersLoans.test.js   # Pruebas unitarias de UsersLoans
+│   ├── store/
+│   │   ├── librarySlice.js      # Slice de Redux para filtro de género
+│   │   ├── librarySlice.test.js # Pruebas unitarias del slice
+│   │   └── store.js             # Configuración del store de Redux
+│   ├── App.js                   # Enrutamiento principal
+│   ├── App.test.js              # Pruebas unitarias de App
+│   ├── index.css                # Directivas de Tailwind CSS
+│   └── index.js                 # Punto de entrada (Redux, Apollo, Router y MSW)
+├── cypress.config.js            # Configuración de Cypress
+├── tailwind.config.js           # Configuración de Tailwind y paleta personalizada
+└── package.json
+```
 
-### `npm run build`
+## Instalación y ejecución local
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+1. Clonar el repositorio:
+   ```bash
+   git clone https://github.com/Programador-Rene-Alfaro-Ramirez/lecturas-para-todos-eft.git
+   cd lecturas-para-todos-eft
+   ```
+2. Instalar dependencias:
+   ```bash
+   npm install
+   ```
+3. Iniciar la aplicación en modo desarrollo:
+   ```bash
+   npm start
+   ```
+   La aplicación se abrirá en `http://localhost:3000`.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Evidencia de Pruebas
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+### Pruebas unitarias y cobertura (Jest + React Testing Library)
+Comando ejecutado:
+```bash
+npm test -- --coverage --watchAll=false
+```
 
-### `npm run eject`
+```text
+-----------------|---------|----------|---------|---------|-------------------
+File             | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s
+-----------------|---------|----------|---------|---------|-------------------
+All files        |     100 |      100 |     100 |     100 |
+ src             |     100 |      100 |     100 |     100 |
+  App.js         |     100 |      100 |     100 |     100 |
+ src/components  |     100 |      100 |     100 |     100 |
+  Navbar.js      |     100 |      100 |     100 |     100 |
+ src/pages       |     100 |      100 |     100 |     100 |
+  BooksByGenre.js|     100 |      100 |     100 |     100 |
+  Home.js        |     100 |      100 |     100 |     100 |
+  UsersLoans.js  |     100 |      100 |     100 |     100 |
+ src/store       |     100 |      100 |     100 |     100 |
+  librarySlice.js|     100 |      100 |     100 |     100 |
+  store.js       |     100 |      100 |     100 |     100 |
+-----------------|---------|----------|---------|---------|-------------------
+Test Suites: 4 passed, 4 total
+Tests:       8 passed, 8 total
+```
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+### Pruebas End-to-End (Cypress)
+Con el servidor de desarrollo corriendo (`npm start`), comando ejecutado en una segunda terminal:
+```bash
+npx cypress run
+```
+*(O `npx cypress open` para abrir la interfaz visual).*
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+```text
+  Running: library.cy.js (1 of 1)
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+  Biblioteca Lecturas para Todos - Pruebas E2E
+    ✓ muestra la página de inicio sin login y la navegación principal
+    ✓ navega a Usuarios y Préstamos y muestra los datos desde REST (MSW)
+    ✓ navega a Libros por Género, carga libros vía GraphQL y filtra con Redux
+    ✓ muestra el mensaje correspondiente cuando un género no tiene libros
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+  4 passing (3s)
+  ✔ All specs passed!
+```
